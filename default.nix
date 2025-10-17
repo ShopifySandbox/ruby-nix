@@ -19,7 +19,9 @@
   document ? [ ], # e.g. [ "ri" "rdoc" ]
   extraRubySetup ? null, # additional setup script goes here
   ignoreCollisions ? true, # whether to ignore collisions or abort
-  privateRegistryHostname ? null # used for conditional netrc credential injection
+  privateRegistryHostname ? null, # used for conditional netrc credential injection
+  fetchWorldDependency ? null,
+  isWorldDependency ? null
 }:
 
 let
@@ -39,6 +41,8 @@ let
         extraRubySetup
         ignoreCollisions
         privateRegistryHostname
+        fetchWorldDependency
+        isWorldDependency
         ;
       gemset =
         if builtins.typeOf gemset == "set" then

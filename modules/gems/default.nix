@@ -5,6 +5,8 @@
   buildRubyGem,
   fetchurl,
   privateRegistryHostname,
+  fetchWorldDependency,
+  isWorldDependency,
   ...
 }@args:
 
@@ -72,11 +74,23 @@ rec {
     else
       spec;
 
+  fetchWorldDependencySource =
+    spec:
+    # we detect if something is a world dependency by checking if the path it leads to is a zone, maybe not a perfect method
+    if spec.source.type == "path" && isWorldDependency spec.source.path then
+      spec
+      // {
+        src = fetchWorldDependency spec.source.path;
+      }
+    else
+      spec;
+
   gems = flip mapAttrs gemsetVersions (
     _: versions:
     pipe versions [
       (map applyDependencies)
       (map fetchPrivateGemSource)
+      (map fetchWorldDependencySource)
       (map (spec: buildRubyGem (spec // { inherit ruby; })))
     ]
   );
